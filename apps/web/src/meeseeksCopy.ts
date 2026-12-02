@@ -1,4 +1,4 @@
-import { decodeOptions, msg } from "gt-react";
+import { msg } from "gt-react";
 
 import { m } from "./i18n/messages";
 
@@ -35,14 +35,8 @@ export function meeseeksWorkingLabel(startedAt: string | null, nowMs: number): s
   return m((WORKING_LABELS.find((step) => elapsedMs >= step.atLeastMs) ?? WORKING_LABELS[3]).label);
 }
 
-/** The English source of a `msg()` label, so fork copy matches it in any locale. */
-export function messageSource(label: string): string {
-  const source = decodeOptions(label)?.$_source;
-  return typeof source === "string" ? source : label;
-}
-
 export function meeseeksStatusLabel(label: string, resolve: (label: string) => string): string {
-  const fork = STATUS_LABELS[messageSource(label)];
+  const fork = STATUS_LABELS[label];
   return resolve(fork ?? label);
 }
 

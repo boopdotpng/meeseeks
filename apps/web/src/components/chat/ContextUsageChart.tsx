@@ -53,7 +53,7 @@ export function ContextUsageChart({
       ? [
           {
             key: "autocompact",
-            label: gt("Autocompact buffer"),
+            label: gt`Autocompact buffer`,
             tokens: report.autocompactBufferTokens,
             color: BUFFER_COLOR,
           },
@@ -81,10 +81,7 @@ export function ContextUsageChart({
       </div>
       <div
         role="img"
-        aria-label={gt("{used} of {total} tokens used", {
-          used: formatContextWindowTokens(report.usedTokens),
-          total: formatContextWindowTokens(report.totalTokens),
-        })}
+        aria-label={gt`${{ used: formatContextWindowTokens(report.usedTokens) }} of ${{ total: formatContextWindowTokens(report.totalTokens) }} tokens used`}
         className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted"
       >
         {segments.map((segment) => (
