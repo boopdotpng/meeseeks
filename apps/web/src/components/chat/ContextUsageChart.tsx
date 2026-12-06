@@ -1,6 +1,7 @@
 import type { ContextUsageReport } from "@t3tools/client-runtime/context-usage-report";
 import { T, useGT } from "gt-react";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { cn } from "~/lib/utils";
 import ChatMarkdown from "../ChatMarkdown";
 
@@ -40,6 +41,7 @@ export function ContextUsageChart({
   cwd: string | undefined;
 }) {
   const gt = useGT();
+  const formattingLocale = useFormattingLocale();
   const percent = (tokens: number) => (tokens / report.totalTokens) * 100;
   const usedPercent = Math.round(percent(report.usedTokens));
   const segments = [
@@ -73,15 +75,17 @@ export function ContextUsageChart({
           )}
         </span>
         <span className="shrink-0 tabular-nums text-muted-foreground">
-          <span className="text-foreground">{formatContextWindowTokens(report.usedTokens)}</span>
+          <span className="text-foreground">
+            {formatContextWindowTokens(report.usedTokens, formattingLocale)}
+          </span>
           {" / "}
-          {formatContextWindowTokens(report.totalTokens)}
+          {formatContextWindowTokens(report.totalTokens, formattingLocale)}
           <span className="ml-1.5">{usedPercent}%</span>
         </span>
       </div>
       <div
         role="img"
-        aria-label={gt`${{ used: formatContextWindowTokens(report.usedTokens) }} of ${{ total: formatContextWindowTokens(report.totalTokens) }} tokens used`}
+        aria-label={gt`${{ used: formatContextWindowTokens(report.usedTokens, formattingLocale) }} of ${{ total: formatContextWindowTokens(report.totalTokens, formattingLocale) }} tokens used`}
         className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted"
       >
         {segments.map((segment) => (
@@ -98,7 +102,7 @@ export function ContextUsageChart({
             <span aria-hidden className={cn("size-2 rounded-full", segment.color)} />
             <span>{segment.label}</span>
             <span className="tabular-nums text-foreground">
-              {formatContextWindowTokens(segment.tokens)}
+              {formatContextWindowTokens(segment.tokens, formattingLocale)}
             </span>
           </li>
         ))}
@@ -106,7 +110,7 @@ export function ContextUsageChart({
           <span aria-hidden className="size-2 rounded-full bg-muted ring-1 ring-border" />
           <T>Free</T>
           <span className="tabular-nums text-foreground">
-            {formatContextWindowTokens(report.freeTokens)}
+            {formatContextWindowTokens(report.freeTokens, formattingLocale)}
           </span>
         </li>
       </ul>
@@ -114,7 +118,10 @@ export function ContextUsageChart({
         <p className="mt-1.5 text-muted-foreground/70">
           <T>Not loaded until used:</T>{" "}
           {report.deferred
-            .map((entry) => `${entry.name} ${formatContextWindowTokens(entry.tokens)}`)
+            .map(
+              (entry) =>
+                `${entry.name} ${formatContextWindowTokens(entry.tokens, formattingLocale)}`,
+            )
             .join(" · ")}
         </p>
       )}

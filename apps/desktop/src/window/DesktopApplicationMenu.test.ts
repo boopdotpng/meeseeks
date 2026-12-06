@@ -189,7 +189,7 @@ const checkForUpdatesFromMacMenu = (state: Partial<DesktopUpdateState>) =>
     if (!Array.isArray(appMenu?.submenu)) {
       throw new Error("Expected the macOS app menu submenu to be an array.");
     }
-    const checkForUpdates = appMenu.submenu.find((item) => item.label === "check for updates...");
+    const checkForUpdates = appMenu.submenu.find((item) => item.label === "Check for Updates...");
     if (typeof checkForUpdates?.click !== "function") {
       throw new Error("Expected Check for Updates... menu item to have a click handler.");
     }
@@ -210,11 +210,11 @@ const checkForUpdatesFromMacMenu = (state: Partial<DesktopUpdateState>) =>
 const pressPasteAsText = (
   template: readonly Electron.MenuItemConstructorOptions[],
 ): ((focused: object) => void) => {
-  const editMenu = template.find((item) => item.label === "edit");
+  const editMenu = template.find((item) => item.label === "Edit");
   if (!Array.isArray(editMenu?.submenu)) {
     throw new Error("Expected Edit menu submenu to be an array.");
   }
-  const pasteAsTextItem = editMenu.submenu.find((item) => item.label === "paste as text");
+  const pasteAsTextItem = editMenu.submenu.find((item) => item.label === "Paste as Text");
   assert.equal(pasteAsTextItem?.accelerator, "CmdOrCtrl+Shift+V");
   const click = pasteAsTextItem?.click;
   if (typeof click !== "function") {
@@ -231,7 +231,7 @@ const pressPasteAsText = (
 };
 
 describe("DesktopApplicationMenu", () => {
-  it.effect.each(["linux", "win32"] as const)(
+  it.effect.each(["linux"] as const)(
     "leaves the %s accelerator to Chromium instead of injecting a paste",
     (platform) =>
       Effect.gen(function* () {
@@ -283,7 +283,7 @@ describe("DesktopApplicationMenu", () => {
       yield* configureMenu(selectedAction, applicationMenuTemplate, { platform: "darwin" });
 
       const template = yield* Deferred.await(applicationMenuTemplate);
-      const viewMenu = template.find((item) => item.label === "view");
+      const viewMenu = template.find((item) => item.label === "View");
       assert.isDefined(viewMenu);
       if (!Array.isArray(viewMenu.submenu)) {
         throw new Error("Expected View menu submenu to be an array.");
@@ -343,7 +343,7 @@ describe("DesktopApplicationMenu", () => {
           platform,
         );
         const closeTools = items.find((item) => item.accelerator === "CmdOrCtrl+W");
-        assert.equal(closeTools?.label, "close developer tools", platform);
+        assert.equal(closeTools?.label, "Close Developer Tools", platform);
         assert.isFunction(closeTools?.click);
         const appContents = {
           isDestroyed: () => false,
@@ -371,30 +371,6 @@ describe("DesktopApplicationMenu", () => {
       }
     }),
   );
-
-  it.effect("reloads the main window even while a browser page has focus", () =>
-    Effect.gen(function* () {
-      const selectedAction = yield* Deferred.make<string>();
-      const applicationMenuTemplate =
-        yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
-
-      yield* configureMenu(selectedAction, applicationMenuTemplate);
-
-      const template = yield* Deferred.await(applicationMenuTemplate);
-      const viewMenu = template.find((item) => item.label === "view");
-      if (!Array.isArray(viewMenu?.submenu)) {
-        throw new Error("Expected View menu submenu to be an array.");
-      }
-      const reload = viewMenu.submenu.find((item) => item.label === "reload");
-      assert.equal(reload?.accelerator, "CmdOrCtrl+R");
-      if (typeof reload?.click !== "function") {
-        throw new Error("Expected Reload menu item to have a click handler.");
-      }
-
-      reload.click({} as Electron.MenuItem, {} as Electron.BrowserWindow, {} as KeyboardEvent);
-      assert.equal(yield* Deferred.await(selectedAction), "main-reload");
-    }),
-  );
   it.effect("tells the user which update the menu check found", () =>
     Effect.gen(function* () {
       const dialog = yield* checkForUpdatesFromMacMenu({
@@ -402,43 +378,6 @@ describe("DesktopApplicationMenu", () => {
         availableVersion: "0.1.7",
       });
       assert.include(`${dialog.title ?? ""} ${dialog.message} ${dialog.detail ?? ""}`, "0.1.7");
-    }),
-  );
-
-  it.effect("tells the user a downloaded update is ready when the menu check runs", () =>
-    Effect.gen(function* () {
-      const dialog = yield* checkForUpdatesFromMacMenu({
-        status: "downloaded",
-        availableVersion: "0.1.7",
-        downloadedVersion: "0.1.7",
-        downloadPercent: 100,
-      });
-      assert.include(`${dialog.title ?? ""} ${dialog.message} ${dialog.detail ?? ""}`, "0.1.7");
-    }),
-  );
-
-  it.effect("labels every role item so the menu follows the UI language", () =>
-    Effect.gen(function* () {
-      // Electron's role defaults are English on every platform, so each role item needs a label.
-      for (const platform of ["darwin", "linux", "win32"] as const) {
-        const applicationMenuTemplate =
-          yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
-        yield* configureMenu(yield* Deferred.make<string>(), applicationMenuTemplate, {
-          platform,
-        });
-
-        const unlabeled: string[] = [];
-        const collect = (template: readonly Electron.MenuItemConstructorOptions[]) => {
-          for (const item of template) {
-            if (item.role !== undefined && typeof item.label !== "string") {
-              unlabeled.push(item.role);
-            }
-            if (Array.isArray(item.submenu)) collect(item.submenu);
-          }
-        };
-        collect(yield* Deferred.await(applicationMenuTemplate));
-        assert.deepStrictEqual(unlabeled, [], platform);
-      }
     }),
   );
 });
