@@ -35,6 +35,7 @@ import {
   type ViewedImage,
   type WorkLogPresentationEntry,
   type WorkLogToolLifecycleStatus,
+  workEntryCommandDescription,
   workEntryHiddenByToolCallVisibility,
 } from "./presentation.ts";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
@@ -2819,6 +2820,8 @@ function liveToolActivitySummary(
   if (presentation) return presentation.displayName;
   const command = activity.workEntry.command?.trim();
   if (command) {
+    const description = workEntryCommandDescription(activity.workEntry, status);
+    if (description) return compactWorkEntryText(description);
     const program = commandProgramName(command, windowsHost);
     if (program === null || program === undefined) {
       return status === "inProgress"

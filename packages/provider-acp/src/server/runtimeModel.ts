@@ -46,6 +46,8 @@ export interface AcpToolCallState {
   readonly title?: string;
   readonly status?: "pending" | "inProgress" | "requiresAction" | "completed" | "failed";
   readonly command?: string;
+  /** The agent's own one-line summary of a command, when its tool call carries one. */
+  readonly description?: string;
   readonly detail?: string;
   readonly data: Record<string, unknown>;
   /**
@@ -983,6 +985,7 @@ export function mergeToolCallState(
   const title = next.data.title === null ? next.title : (next.title ?? previous?.title);
   const status = next.data.status === null ? next.status : (next.status ?? previous?.status);
   const command = next.command ?? previous?.command;
+  const description = next.description ?? previous?.description;
   const detail = next.detail ?? previous?.detail;
   const approvalCommand =
     next.data.rawInput === null ||
@@ -996,6 +999,7 @@ export function mergeToolCallState(
     ...(title ? { title } : {}),
     ...(status ? { status } : {}),
     ...(command ? { command } : {}),
+    ...(description ? { description } : {}),
     ...(detail ? { detail } : {}),
     ...(approvalCommand ? { approvalCommand } : {}),
     data,

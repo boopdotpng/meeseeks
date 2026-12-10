@@ -8551,12 +8551,17 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               : itemType === "file_change"
                 ? claudeFileChangeText(input.output)
                 : claudeNativeToolOutputText(input.output);
+          const commandDescription =
+            itemType === "command_execution"
+              ? firstStringInputField(input.toolInput, ["description"])
+              : undefined;
           const turnItem: OrchestrationV2TurnItem =
             itemType === "command_execution"
               ? {
                   ...itemBase,
                   type: "command_execution",
                   input: commandInputFromClaudeTool(input.toolName, input.toolInput),
+                  ...(commandDescription === undefined ? {} : { description: commandDescription }),
                   ...(outputText.length === 0 ? {} : { output: outputText }),
                 }
               : itemType === "file_change"

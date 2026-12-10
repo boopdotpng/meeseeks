@@ -105,7 +105,7 @@ const commandStarted = {
     title: "run_command",
     kind: "execute",
     status: "in_progress",
-    rawInput: { CommandLine: "cat probe.txt", Cwd: "/workspace" },
+    rawInput: { CommandLine: "cat probe.txt", Cwd: "/workspace", toolSummary: "Read the probe" },
   },
 } satisfies EffectAcpSchema.SessionNotification;
 
@@ -549,6 +549,7 @@ describe("Antigravity tool results", () => {
       kind: "execute",
       status: "completed",
       command: "cat probe.txt",
+      description: "Read the probe",
       detail: "cat probe.txt",
       data: {
         command: "cat probe.txt",

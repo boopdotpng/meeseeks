@@ -41,6 +41,7 @@ import {
   type ToolGroupSummaryKind,
   type ViewedImage,
   liveThoughtLine,
+  workEntryCommandDescription,
   workEntryHiddenByToolCallVisibility,
   workEntryIsFoldableTrailingActivity,
 } from "@t3tools/client-runtime/work-log/presentation";
@@ -271,6 +272,8 @@ export function liveWorkEntryLabel(
   if (toolPresentation) return toolPresentation.displayName;
   const command = entry.command?.trim();
   if (command) {
+    const description = workEntryCommandDescription(entry, status);
+    if (description) return description;
     const program = commandProgramName(command, windowsHost);
     if (program == null) {
       return genericCommandStatusLabel(status, resolve);

@@ -8018,7 +8018,14 @@ describe("CodexAdapterV2 post-settle continuation", () => {
               id: INTERRUPT_COMMAND_ITEM_TWO,
               command: INTERRUPT_COMMAND_TWO,
               processId: "57681",
-              commandActions: [{ type: "unknown", command: INTERRUPT_COMMAND_TWO }],
+              commandActions: [
+                {
+                  type: "read",
+                  command: INTERRUPT_COMMAND_TWO,
+                  name: "notes.md",
+                  path: "/workspace/notes.md",
+                },
+              ],
             },
             threadId: INTERRUPT_NATIVE_THREAD,
             turnId: INTERRUPT_NATIVE_TURN,
@@ -8170,6 +8177,19 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       assert.deepEqual(
         interruptedCommandsBeforeTerminal,
         [INTERRUPT_COMMAND, INTERRUPT_COMMAND_TWO].sort(),
+      );
+      const interruptedRead = harness.events.findLast(
+        (event) =>
+          event.type === "turn_item.updated" &&
+          event.turnItem.type === "command_execution" &&
+          event.turnItem.input === INTERRUPT_COMMAND_TWO,
+      );
+      assert.equal(
+        interruptedRead?.type === "turn_item.updated" &&
+          interruptedRead.turnItem.type === "command_execution"
+          ? interruptedRead.turnItem.description
+          : undefined,
+        "Read notes.md",
       );
 
       const interruptedCommandIndex = harness.events.findIndex(

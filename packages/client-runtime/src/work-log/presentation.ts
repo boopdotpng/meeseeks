@@ -400,6 +400,16 @@ export function workEntryIndicatesToolFailure(entry: WorkLogPresentationEntry): 
   return (checksFor(entry).failure ??= workEntryIndicatesToolFailureFromOutput(entry, true));
 }
 
+/** The agent's own summary of a command, for its at-a-glance label; the row still expands to the command. */
+export function workEntryCommandDescription(
+  entry: Pick<WorkLogPresentationEntry, "structuredPayload">,
+  status: WorkLogToolLifecycleStatus,
+): string | null {
+  if (status === "failed" || status === "declined" || status === "stopped") return null;
+  const item = entry.structuredPayload;
+  return item?.type === "command_execution" ? item.description?.trim() || null : null;
+}
+
 export function workEntryDisplayIndicatesToolFailure(entry: WorkLogPresentationEntry): boolean {
   return (checksFor(entry).displayFailure ??= workEntryIndicatesToolFailureFromOutput(
     entry,

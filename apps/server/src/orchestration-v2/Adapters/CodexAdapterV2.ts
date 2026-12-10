@@ -63,6 +63,8 @@ import {
   COMPUTER_USE_TOOL_SOURCE,
   dynamicToolSurface,
   dynamicToolTitle,
+  formatReadToolLabel,
+  formatSearchToolLabel,
 } from "@t3tools/shared/toolActivity";
 import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@t3tools/shared/model";
 import { appendGeneratedImageEmbeds } from "@t3tools/shared/generatedImageMarkdown";
@@ -1585,8 +1587,31 @@ function codexRetryTurnItem(
 interface TrackedRunningCommandItem {
   readonly id: string;
   readonly command: string;
+  readonly description?: string;
   readonly aggregatedOutput?: string;
   readonly processId?: string;
+}
+
+type CodexCommandAction = Extract<
+  CodexSchema.V2ItemStartedNotification__ThreadItem,
+  { type: "commandExecution" }
+>["commandActions"][number];
+
+// Codex parses each command into actions; only all-read or a lone search reads as a clear label.
+function codexCommandDescription(actions: ReadonlyArray<CodexCommandAction>): string | undefined {
+  const [first] = actions;
+  if (first === undefined) return undefined;
+  const reads = actions.flatMap((action) => (action.type === "read" ? [action.name] : []));
+  if (reads.length === actions.length) {
+    return formatReadToolLabel(reads[0]!, new Set(reads).size - 1);
+  }
+  if (actions.length === 1 && first.type === "search") {
+    return formatSearchToolLabel({
+      ...(first.query ? { query: first.query } : {}),
+      ...(first.path ? { path: first.path } : {}),
+    });
+  }
+  return undefined;
 }
 
 function isPersistentCodexDynamicTool(item: CodexDynamicToolItem): boolean {
@@ -3357,6 +3382,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               updatedAt: completedAt,
               type: "command_execution",
               input: tracked.command,
+              ...(tracked.description === undefined ? {} : { description: tracked.description }),
               ...(tracked.aggregatedOutput === undefined
                 ? {}
                 : { output: tracked.aggregatedOutput }),
@@ -4758,6 +4784,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             completedAt,
           };
           const declined = item.status === "declined";
+          const description = codexCommandDescription(item.commandActions);
           const autoReviewDenial = declined ? context.autoReviewDenials?.get(item.id) : undefined;
           if (declined) context.autoReviewDenials?.delete(item.id);
           const output =
@@ -4782,6 +4809,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             ...(declined ? { toolNonExecutionKind: "declined" } : {}),
             type: "command_execution",
             input: item.command,
+            ...(description === undefined ? {} : { description }),
             ...(output === null || output === undefined ? {} : { output }),
             ...(item.exitCode === null || item.exitCode === undefined
               ? {}
@@ -6251,9 +6279,11 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
 
             if (payload.item.type === "commandExecution") {
               if (!codexItemStatus(payload.item.status).completed) {
+                const description = codexCommandDescription(payload.item.commandActions);
                 yield* trackRunningCommandItem(payload.turnId, {
                   id: payload.item.id,
                   command: payload.item.command,
+                  ...(description === undefined ? {} : { description }),
                   ...(payload.item.aggregatedOutput === null ||
                   payload.item.aggregatedOutput === undefined
                     ? {}

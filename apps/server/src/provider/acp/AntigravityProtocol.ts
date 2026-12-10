@@ -908,6 +908,7 @@ export function normalizeAntigravityToolCall(
     output?.workingDir ??
     output?.working_dir;
   const cwd = nativeCwd?.trim() ? boundText(nativeCwd.trim()) : undefined;
+  const toolSummary = firstNonBlankString(toolCall.data.rawInput, ["toolSummary"])?.trim();
   const nativeOutput = output?.combinedOutput ?? output?.combined_output;
   const aggregatedOutput = nativeOutput === undefined ? undefined : boundCommandText(nativeOutput);
   const exitCode = output?.exitCode ?? output?.exit_code;
@@ -977,6 +978,7 @@ export function normalizeAntigravityToolCall(
     ...(status !== undefined ? { status } : {}),
     ...(kind !== undefined ? { kind } : {}),
     ...(command !== undefined ? { command } : {}),
+    ...(kind === "execute" && toolSummary !== undefined ? { description: toolSummary } : {}),
     ...(approvalCommand !== undefined ? { approvalCommand } : {}),
     ...(toolCall.title !== undefined ? { title: boundText(toolCall.title) } : {}),
     ...(command !== undefined

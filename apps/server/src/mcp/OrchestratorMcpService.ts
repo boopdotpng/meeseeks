@@ -442,6 +442,39 @@ const advertisedModel = (provider: ServerProvider, model: string) =>
     candidate.aliases?.some((alias) => alias.toLowerCase() === model.toLowerCase()),
   );
 
+// The reasoning level a delegated child gets when the caller names none, replacing the parent's.
+const DELEGATE_TASK_DEFAULT_REASONING: Readonly<Record<string, string>> = {
+  "gpt-6.2-astra": "medium",
+  "gpt-6-astra": "medium",
+  "claude-opus-5-5": "medium",
+  "claude-fable-5-2": "high",
+  "gemini-4-neon": "high",
+};
+
+function withDelegateTaskDefaultReasoning(
+  model: string,
+  options: ReadonlyArray<ProviderOptionSelection> | undefined,
+  descriptors: ReadonlyArray<ProviderOptionDescriptor> | undefined,
+  picked: ReadonlyArray<ProviderOptionSelection> | undefined,
+): ReadonlyArray<ProviderOptionSelection> | undefined {
+  const value = DELEGATE_TASK_DEFAULT_REASONING[model];
+  const reasoning = descriptors?.find(
+    (descriptor) => descriptor.type === "select" && descriptor.role === "reasoning",
+  );
+  if (
+    value === undefined ||
+    reasoning?.type !== "select" ||
+    !reasoning.options.some((choice) => choice.id === value) ||
+    picked?.some((selection) => selection.id === reasoning.id)
+  ) {
+    return options;
+  }
+  return [
+    ...(options ?? []).filter((selection) => selection.id !== reasoning.id),
+    { id: reasoning.id, value },
+  ];
+}
+
 /** Antigravity 1.3 IDs append the thinking level (`gemini-3.8-flash-high`); the agent still accepts them. */
 function antigravitySuffixedModel(provider: ServerProvider, model: string) {
   if (provider.driver !== "antigravity" || advertisedModel(provider, model)) return;
@@ -1985,6 +2018,14 @@ const make = Effect.gen(function* () {
         selections.set(selection.id, selection);
       }
       options = [...selections.values()];
+    }
+    if (antigravityTarget === undefined) {
+      options = withDelegateTaskDefaultReasoning(
+        advertised?.slug ?? model,
+        options,
+        descriptors,
+        requestedOptions,
+      );
     }
     return {
       modelSelection: { instanceId, model, ...(options === undefined ? {} : { options }) },

@@ -13945,7 +13945,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
                 type: "tool_use",
                 id: bashToolUseId,
                 name: "Bash",
-                input: { command: "git status" },
+                input: { command: "git status", description: "Check working tree" },
               },
             ],
           },
@@ -13986,12 +13986,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           event.type === "turn_item.updated" &&
           event.turnItem.nativeItemRef?.nativeId === bashToolUseId,
       );
-      assert.equal(
+      const bashItem =
         bash?.type === "turn_item.updated" && bash.turnItem.type === "command_execution"
-          ? bash.turnItem.output
-          : undefined,
-        "On branch main\nwarning: dirty",
-      );
+          ? bash.turnItem
+          : undefined;
+      assert.equal(bashItem?.output, "On branch main\nwarning: dirty");
+      assert.equal(bashItem?.description, "Check working tree");
     }).pipe(
       Effect.provide(
         Layer.mergeAll(

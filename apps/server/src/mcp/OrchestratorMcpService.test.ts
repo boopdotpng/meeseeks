@@ -3821,6 +3821,28 @@ describe("OrchestratorMcpService provider resolution", () => {
             },
           },
           {
+            name: "delegate default reasoning for an unsuffixed model",
+            target: { providerInstanceId: antigravityId, model: "gemini-4-neon" },
+            expected: {
+              instanceId: antigravityId,
+              model: "gemini-4-neon",
+              options: [{ id: "thought_level", value: "high" }],
+            },
+          },
+          {
+            name: "explicit reasoning overrides the delegate default",
+            target: {
+              providerInstanceId: antigravityId,
+              model: "gemini-4-neon",
+              options: { thought_level: "medium" },
+            },
+            expected: {
+              instanceId: antigravityId,
+              model: "gemini-4-neon",
+              options: [{ id: "thought_level", value: "medium" }],
+            },
+          },
+          {
             name: "clear Antigravity suffix options",
             target: { providerInstanceId: antigravityId, model: "gemini-4-neon-high", options: {} },
             expected: { instanceId: antigravityId, model: "gemini-4-neon", options: [] },
