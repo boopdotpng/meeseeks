@@ -10,7 +10,6 @@ import {
   isOrchestrationV2WorkActive,
   isProviderNativeSubagentThread,
   latestProviderTurnForAttempt,
-  PROVIDER_DISPLAY_NAMES,
   type ModelSelection,
   type ProviderDriverKind,
   type ProviderInstanceId,
@@ -133,31 +132,11 @@ function latestMatchingRun(
   );
 }
 
-// Phases a provider can report while it prepares a turn; an unknown one keeps the plain label.
-function providerStartingPhase(phase: string | undefined, provider: string) {
-  switch (phase) {
-    case "plugins":
-      return msg`Loading ${{ provider }} plugins`;
-    case "mcp":
-      return msg`Starting ${{ provider }} MCP servers`;
-    case "hooks":
-      return msg`Loading ${{ provider }} hooks`;
-    case "skills":
-      return msg`Loading ${{ provider }} rules and skills`;
-    case "resume":
-      return msg`Resuming ${{ provider }} session`;
-    case "connecting":
-      return msg`Connecting to ${{ provider }}`;
-    default:
-      return msg`Starting ${{ provider }}`;
-  }
-}
-
 /** The instances a client knows, so a run names its provider before the provider session exists. */
 export type ProviderDrivers = ReadonlyArray<Pick<ServerProvider, "instanceId" | "driver">>;
 
-/** A provider that has not produced output yet: its logo, and the step it reports. */
-export function presentProviderStarting(input: {
+/** A provider that has not produced output yet. Launch steps all read as one "Loading". */
+export function presentProviderStarting(_input: {
   readonly instanceId: ProviderInstanceId;
   readonly driver: ProviderDriverKind | undefined;
   readonly phase?: string | undefined;
@@ -165,18 +144,8 @@ export function presentProviderStarting(input: {
   ThreadRunSummary,
   "providerStartingLabel" | "providerStartingLabelMsg" | "providerStarting"
 > {
-  const name = input.driver === undefined ? undefined : PROVIDER_DISPLAY_NAMES[input.driver];
-  const label =
-    name === undefined
-      ? msg({ context: "a provider is launching" })`Starting`
-      : providerStartingPhase(input.phase, name);
-  return {
-    providerStartingLabel: markedTextEnglish([label]),
-    providerStartingLabelMsg: label,
-    ...(input.driver === undefined
-      ? {}
-      : { providerStarting: { instanceId: input.instanceId, driver: input.driver } }),
-  };
+  const label = msg({ context: "a provider is launching" })`Loading`;
+  return { providerStartingLabel: markedTextEnglish([label]), providerStartingLabelMsg: label };
 }
 
 // A session shared by several threads names the one thread its phase describes.
