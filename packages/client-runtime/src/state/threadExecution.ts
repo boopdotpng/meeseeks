@@ -133,12 +133,15 @@ function latestMatchingRun(
 }
 
 /** The instances a client knows, so a run names its provider before the provider session exists. */
-export type ProviderDrivers = ReadonlyArray<Pick<ServerProvider, "instanceId" | "driver">>;
+export type ProviderDrivers = ReadonlyArray<
+  Pick<ServerProvider, "instanceId" | "driver" | "displayName">
+>;
 
 /** A provider that has not produced output yet. Launch steps all read as one "Loading". */
 export function presentProviderStarting(_input: {
   readonly instanceId: ProviderInstanceId;
   readonly driver: ProviderDriverKind | undefined;
+  readonly displayName?: string | undefined;
   readonly phase?: string | undefined;
 }): Pick<
   ThreadRunSummary,
@@ -165,11 +168,11 @@ function providerStarting(
   phase: string | undefined,
   providers: ProviderDrivers | undefined,
 ) {
+  const provider = providers?.find((candidate) => candidate.instanceId === run.providerInstanceId);
   return presentProviderStarting({
     instanceId: run.providerInstanceId,
-    driver:
-      session?.driver ??
-      providers?.find((provider) => provider.instanceId === run.providerInstanceId)?.driver,
+    driver: session?.driver ?? provider?.driver,
+    displayName: provider?.displayName,
     phase,
   });
 }
