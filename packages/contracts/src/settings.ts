@@ -37,6 +37,7 @@ import {
   WorktreeSubmodules,
 } from "./environment.ts";
 import { KeybindingShortcut } from "./keybindings.ts";
+import { CodexPetId } from "./pets.ts";
 import {
   CustomModelSetting,
   DEFAULT_TEXT_GENERATION_MODEL,
@@ -435,6 +436,8 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
   ),
   inAppNotificationsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** The Codex pet shown on screen, or null for none. */
+  petId: Schema.NullOr(CodexPetId).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   diffColorScheme: DiffColorScheme.pipe(
     Schema.withDecodingDefault(Effect.succeed("red-green" as const)),
   ),
@@ -2468,6 +2471,7 @@ export function requiredScopesForProjectMutation(
 export const ClientSettingsPatch = Schema.Struct({
   notificationMode: Schema.optionalKey(NotificationMode),
   inAppNotificationsEnabled: Schema.optionalKey(Schema.Boolean),
+  petId: Schema.optionalKey(Schema.NullOr(CodexPetId)),
   diffColorScheme: Schema.optionalKey(DiffColorScheme),
   chatWidth: Schema.optionalKey(ChatWidth),
   htmlPreviewWidth: Schema.optionalKey(HtmlPreviewWidth),

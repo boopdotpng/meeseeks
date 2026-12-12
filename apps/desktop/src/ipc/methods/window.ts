@@ -1,4 +1,6 @@
 import {
+  PetWindowLayout,
+  PetWindowOffset,
   ContextMenuItemSchema,
   ContextMenuSource,
   DesktopAppBrandingSchema,
@@ -619,6 +621,15 @@ export const revealWindow = DesktopIpc.makeIpcMethod({
       return;
     }
     yield* electronWindow.reveal(window.value);
+  }),
+});
+
+export const layoutPetWindow = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.LAYOUT_PET_WINDOW_CHANNEL,
+  payload: PetWindowLayout,
+  result: PetWindowOffset,
+  handler: Effect.fn("desktop.ipc.window.layoutPetWindow")(function* (layout) {
+    return yield* (yield* DesktopWindow.DesktopWindow).layoutPetWindow(layout);
   }),
 });
 

@@ -25378,5 +25378,24 @@
     ]
   ],
   "41c31c6ea26aba37": "Organizuj",
-  "cdba86ce40c29852": "Przekaż"
+  "cdba86ce40c29852": "Przekaż",
+  "37d178b263112ce7": "Ukryj zwierzaka",
+  "49ff5a9334c7f390": "Wybierz zwierzaka…",
+  "9ef6fca7f5717a83": "Wybierz zwierzaka…",
+  "fdf6fb32b751483e": "Przenieś z powrotem do rogu",
+  "e2409a74e480d0c1": "Zablokowane",
+  "e039fc4802a721be": "Aktywne wątki",
+  "7a306dd1d44fa082": "Nie znaleziono aktywnych wątków.",
+  "cff83f587a9f214b": "Dostosuj",
+  "7c4bc288cfb8e392": "Rozmiar",
+  "e74e147ff01acfcd": [
+    "Dodaj zwierzaka stworzonego dla Codex do ",
+    ["_gt_1"],
+    ", aby używać go tutaj."
+  ],
+  "985702146b3cdc35": "Reaguje na to, co robią twoi agenci. Przeciągnij go w dowolne miejsce.",
+  "4128fb2890833ebf": "Pokaż zwierzaka",
+  "a3418a0a87d60306": "Moje zwierzaki",
+  "444954f936b8541a": "Zwierzak",
+  "f1f511e6bb5eb65d": "codex zwierzak towarzysz maskotka awatar sprite kumpel pokaż ukryj"
 }

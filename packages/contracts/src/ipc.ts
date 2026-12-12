@@ -22,6 +22,17 @@ import type {
   DesktopAppActivationResponse,
 } from "./desktopAppActivation.ts";
 
+export const PetWindowLayout = Schema.Struct({
+  name: Schema.String,
+  position: Schema.NullOr(Schema.Struct({ x: Schema.Int, y: Schema.Int })),
+  width: Schema.Int,
+  height: Schema.Int,
+  expanded: Schema.Boolean,
+});
+export type PetWindowLayout = typeof PetWindowLayout.Type;
+export const PetWindowOffset = Schema.Struct({ left: Schema.Int, top: Schema.Int });
+export type PetWindowOffset = typeof PetWindowOffset.Type;
+
 export interface ContextMenuItem<T extends string = string> {
   id: T;
   label: string;
@@ -1153,6 +1164,7 @@ export interface DesktopBridge {
    * `window.open`, so this lets the next `window.open("about:blank", name)` through.
    */
   allowThreadPopout: (name: string) => Promise<void>;
+  layoutPetWindow?: (layout: PetWindowLayout) => Promise<PetWindowOffset>;
   revealThreadPopout: (name: string) => Promise<void>;
   /**
    * The OS locale as a BCP-47 tag, which the renderer cannot read for itself:

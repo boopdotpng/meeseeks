@@ -17,6 +17,7 @@ import {
   ThreadId,
   NativeAppIconReference,
   TurnItemId,
+  CodexPetId,
   EnvironmentThemeId,
 } from "@t3tools/contracts";
 import {
@@ -54,6 +55,7 @@ import { makeIsServerInternalPath } from "../auth/serverInternalPaths.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import { findThemeBackground } from "../environmentTheme.ts";
+import { resolveCodexPetSpritesheet } from "../pets/CodexPets.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
@@ -191,6 +193,12 @@ const AssetClaimsSchema = Schema.Union([
     version: Schema.Literal(1),
     kind: Schema.Literal("environment-theme-background"),
     themeId: EnvironmentThemeId,
+    expiresAt: Schema.Number,
+  }),
+  Schema.Struct({
+    version: Schema.Literal(1),
+    kind: Schema.Literal("codex-pet-spritesheet"),
+    petId: CodexPetId,
     expiresAt: Schema.Number,
   }),
   Schema.Struct({
@@ -955,6 +963,16 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
       fileName = `${input.resource.themeId}-background`;
       break;
     }
+    case "codex-pet-spritesheet": {
+      claims = {
+        version: 1,
+        kind: "codex-pet-spritesheet",
+        petId: input.resource.petId,
+        expiresAt,
+      };
+      fileName = "spritesheet";
+      break;
+    }
     case "native-app-icon": {
       claims = {
         version: 1,
@@ -1139,6 +1157,20 @@ export const resolveAsset = Effect.fn("AssetAccess.resolveAsset")(function* (
       Effect.orElseSucceed(() => null),
     );
     return file ? ({ kind: "file", path: background.path, file } satisfies ResolvedAsset) : null;
+  }
+
+  if (claims.kind === "codex-pet-spritesheet") {
+    const spritesheetPath = yield* resolveCodexPetSpritesheet(claims.petId).pipe(
+      Effect.orElseSucceed(() => null),
+    );
+    if (spritesheetPath === null) return null;
+    const file = yield* openMediaFile(spritesheetPath).pipe(
+      Effect.tapError((cause) =>
+        Effect.logError("Failed to open pet sprite sheet.", { path: spritesheetPath, cause }),
+      ),
+      Effect.orElseSucceed(() => null),
+    );
+    return file ? ({ kind: "file", path: spritesheetPath, file } satisfies ResolvedAsset) : null;
   }
 
   if (claims.kind === "native-app-icon") {

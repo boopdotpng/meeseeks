@@ -78,6 +78,7 @@ import {
   LinkIcon,
   MessageSquareIcon,
   PaletteIcon,
+  PawPrintIcon,
   RotateCcwIcon,
   SettingsIcon,
   MonitorIcon,
@@ -122,7 +123,7 @@ import {
   copyPromptLink,
   promptLinkRepositoryOf,
 } from "./promptLinks/copyPromptLink";
-import { useClientSettings } from "../hooks/useSettings";
+import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
 import { desktopLocalBackendId } from "../connection/desktopLocal";
@@ -527,6 +528,7 @@ function OpenCommandPaletteDialog(props: {
     setHighlightedItemValue(null);
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
+  const petShown = useClientSettings((settings) => settings.petId !== null);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });
@@ -1683,6 +1685,30 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push(
+    petShown
+      ? {
+          kind: "action",
+          value: "action:hide-pet",
+          searchTerms: ["pet", "hide", "codex", "companion", "mascot"],
+          title: gt`Hide pet`,
+          icon: <PawPrintIcon className={ITEM_ICON_CLASS} />,
+          run: async () => {
+            await updateClientSettings({ petId: null });
+          },
+        }
+      : {
+          kind: "action",
+          value: "action:choose-pet",
+          searchTerms: ["pet", "show", "codex", "companion", "mascot"],
+          title: gt`Choose a pet…`,
+          icon: <PawPrintIcon className={ITEM_ICON_CLASS} />,
+          run: async () => {
+            await navigate({ to: "/settings/appearance", hash: "pet" });
+          },
+        },
+  );
 
   if (portForwardItem) actionItems.push(portForwardItem);
 

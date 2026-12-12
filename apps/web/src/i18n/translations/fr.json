@@ -23847,5 +23847,24 @@
     ]
   ],
   "41c31c6ea26aba37": "Organiser",
-  "cdba86ce40c29852": "Transférer"
+  "cdba86ce40c29852": "Transférer",
+  "37d178b263112ce7": "Masquer le compagnon",
+  "49ff5a9334c7f390": "Choisir un compagnon…",
+  "9ef6fca7f5717a83": "Choisir le compagnon…",
+  "fdf6fb32b751483e": "Remettre dans le coin",
+  "e2409a74e480d0c1": "Bloqué",
+  "e039fc4802a721be": "Fils actifs",
+  "7a306dd1d44fa082": "Aucun fil actif trouvé.",
+  "cff83f587a9f214b": "Personnaliser",
+  "7c4bc288cfb8e392": "Taille",
+  "e74e147ff01acfcd": [
+    "Ajoutez un compagnon créé pour Codex dans ",
+    ["_gt_1"],
+    " pour l’utiliser ici."
+  ],
+  "985702146b3cdc35": "Réagit à ce que font vos agents. Faites-le glisser où vous voulez.",
+  "4128fb2890833ebf": "Afficher le compagnon",
+  "a3418a0a87d60306": "Mes compagnons",
+  "444954f936b8541a": "Compagnon",
+  "f1f511e6bb5eb65d": "codex compagnon animal mascotte avatar sprite copain afficher masquer"
 }

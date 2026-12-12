@@ -104,6 +104,7 @@ function layerDesktopWindow(
     dispatchMenuAction: () => Effect.void,
     dispatchSnapShotEvent: () => Effect.void,
     zoomMain: () => Effect.void,
+    layoutPetWindow: () => Effect.succeed({ left: 0, top: 0 }),
     allowThreadPopout: () => Effect.void,
     revealThreadPopout: () => Effect.void,
     runMainContentsCommand: () => Effect.void,

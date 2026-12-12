@@ -13,6 +13,8 @@ import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
 import {
+  type PetWindowLayout,
+  type PetWindowOffset,
   type DatabaseMigrationProgress,
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
@@ -154,6 +156,7 @@ export class DesktopWindow extends Context.Service<
     // Electron zoom roles target focused guests; zoomMain must always target the app.
     readonly zoomMain: (direction: MainWindowZoomDirection) => Effect.Effect<void>;
     /** Lets the app's next `window.open("about:blank", name)` become a thread pop-out window. */
+    readonly layoutPetWindow: (layout: PetWindowLayout) => Effect.Effect<PetWindowOffset>;
     readonly allowThreadPopout: (name: string) => Effect.Effect<void>;
     readonly revealThreadPopout: (name: string) => Effect.Effect<void>;
     readonly runMainContentsCommand: (command: MainWindowContentsCommand) => Effect.Effect<void>;
@@ -815,6 +818,28 @@ export const make = Effect.gen(function* () {
       if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
         return openWebLink(details);
       }
+      if (details.frameName.startsWith("t3-pet:")) {
+        return {
+          action: "allow",
+          overrideBrowserWindowOptions: {
+            width: 120,
+            height: 168,
+            frame: false,
+            transparent: true,
+            backgroundColor: "#00000000",
+            hasShadow: false,
+            alwaysOnTop: true,
+            skipTaskbar: true,
+            show: false,
+            resizable: false,
+            fullscreenable: false,
+            minimizable: false,
+            maximizable: false,
+            autoHideMenuBar: true,
+            ...(environment.platform === "darwin" ? { type: "panel" } : {}),
+          },
+        };
+      }
       return {
         action: "allow",
         overrideBrowserWindowOptions: {
@@ -887,7 +912,14 @@ export const make = Effect.gen(function* () {
       // The app runs in this window's page. A covered or minimized page stops its frames,
       // timers and resize observers, which would freeze every pop-out it draws.
       holdBackgroundThrottlingOff(window.webContents, "thread-popouts", true);
-      popout.webContents.setZoomLevel(window.webContents.getZoomLevel());
+      if (frameName.startsWith("t3-pet:")) {
+        popout.setAlwaysOnTop(true, "floating");
+        if (environment.platform === "darwin")
+          popout.setVisibleOnAllWorkspaces(true, {
+            visibleOnFullScreen: true,
+            skipTransformProcessType: true,
+          });
+      } else popout.webContents.setZoomLevel(window.webContents.getZoomLevel());
       popout.webContents.setWindowOpenHandler(openWebLink);
       // A focused pop-out must not let the quit shortcut skip its confirmation.
       popout.webContents.on("before-input-event", quitShortcutHandler);
@@ -1400,6 +1432,39 @@ export const make = Effect.gen(function* () {
         return;
       }
       yield* zoomWindow(window.value, direction);
+    }),
+    layoutPetWindow: Effect.fn("desktop.window.layoutPetWindow")(function* (layout) {
+      return yield* Effect.sync(() => {
+        const pet = threadPopouts.get(layout.name);
+        if (!layout.name.startsWith("t3-pet:") || !pet || pet.isDestroyed())
+          return { left: 0, top: 0 };
+        const zoom = pet.webContents.getZoomFactor();
+        const width = Math.ceil(Math.min(240, Math.max(100, layout.width)) * zoom);
+        const height = Math.ceil(Math.min(320, Math.max(100, layout.height)) * zoom);
+        const area = (
+          layout.position
+            ? Electron.screen.getDisplayMatching({ ...layout.position, width, height })
+            : Electron.screen.getPrimaryDisplay()
+        ).workArea;
+        const right = area.x + area.width;
+        const bottom = area.y + area.height;
+        const x = Math.max(
+          area.x,
+          Math.min(layout.position?.x ?? right - width - 24, right - width),
+        );
+        const y = Math.max(
+          area.y,
+          Math.min(layout.position?.y ?? bottom - height - 36, bottom - height),
+        );
+        // Grow around the pet only while its menu is open. Keep the trigger under the pointer.
+        const w = layout.expanded ? Math.min(area.width, Math.ceil(352 * zoom)) : width;
+        const h = layout.expanded ? Math.min(area.height, height + Math.ceil(292 * zoom)) : height;
+        const left = Math.max(area.x, Math.min(x - Math.floor((w - width) / 2), right - w));
+        const top = Math.max(area.y, Math.min(y + height - h, bottom - h));
+        pet.setBounds({ x: left, y: top, width: w, height: h });
+        if (!pet.isVisible()) pet.showInactive();
+        return { left: Math.round((x - left) / zoom), top: Math.round((y - top) / zoom) };
+      });
     }),
     allowThreadPopout: Effect.fn("desktop.window.allowThreadPopout")(function* (name) {
       yield* Effect.sync(() => {

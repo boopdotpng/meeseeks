@@ -419,6 +419,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("wide full width inline page render chart dashboard artifact centered")],
   },
   {
+    id: "pet",
+    title: msg("Pet"),
+    to: "/settings/appearance",
+    searchTerms: [msg("codex pet companion mascot avatar sprite buddy show hide")],
+  },
+  {
     id: "thread-details-items",
     title: msg("Thread details"),
     to: "/settings/appearance",
