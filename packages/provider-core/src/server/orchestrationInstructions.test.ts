@@ -97,7 +97,8 @@ describe("T3 device instructions", () => {
         state: next,
         previousState: state,
       });
-      assert.equal(text.includes("## T3 Code browser"), hasBrowserTools);
+      // Fork: ACP prompts never carry browser instructions; no preview tools are served.
+      assert.notInclude(text, "## T3 Code browser");
       assert.equal(
         t3AcpPromptWithInstructions({ prompt: "Again.", state: next, previousState: next }),
         "Again.",
