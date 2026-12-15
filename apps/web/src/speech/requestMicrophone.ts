@@ -1,7 +1,25 @@
+import { isSystemDefaultDeviceId } from "./microphoneOrder";
+
+/** AirPods must switch to Stereo HFP before their microphone opens, or playback drops to call quality. */
+async function prepareStereoHfp(microphoneId: string) {
+  const prepare = window.desktopBridge?.prepareStereoHfp;
+  if (!prepare) return;
+  let inputName = "";
+  if (!isSystemDefaultDeviceId(microphoneId)) {
+    const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    inputName = devices.find((device) => device.deviceId === microphoneId)?.label ?? "";
+    // Labels stay hidden until microphone permission; never switch a headset that may not record.
+    if (!inputName) return;
+  }
+  await prepare(inputName).catch(() => false);
+}
+
 export async function requestMicrophone(
   microphoneId: string,
   signal?: AbortSignal,
 ): Promise<MediaStream> {
+  await prepareStereoHfp(microphoneId);
+  signal?.throwIfAborted();
   const constraints = { audio: microphoneId ? { deviceId: { exact: microphoneId } } : true };
   const open = async () => {
     let stream: MediaStream;

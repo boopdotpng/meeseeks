@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import * as AppleSpeech from "../../speech/AppleSpeech.ts";
+import * as StereoHfp from "../../speech/StereoHfp.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 
@@ -33,5 +34,14 @@ export const appleSpeechTranscribe = DesktopIpc.makeIpcMethod({
   result: DesktopAppleSpeechResultSchema,
   handler: Effect.fn("desktop.ipc.appleSpeech.transcribe")(function* ({ locale, pcm }) {
     return yield* (yield* AppleSpeech.AppleSpeech).transcribe(locale, pcm);
+  }),
+});
+
+export const prepareStereoHfp = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.PREPARE_STEREO_HFP_CHANNEL,
+  payload: Schema.String.check(Schema.isMaxLength(256)),
+  result: Schema.Boolean,
+  handler: Effect.fn("desktop.ipc.stereoHfp.prepare")(function* (inputName) {
+    return yield* (yield* StereoHfp.StereoHfp).prepare(inputName);
   }),
 });

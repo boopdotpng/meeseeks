@@ -1142,6 +1142,11 @@ export interface DesktopBridge {
   getPathForFile: (file: File) => string;
   getClientPlatform: () => string;
   restartAudioService?: () => Promise<boolean>;
+  /**
+   * Call before opening a microphone: keeps AirPods that support Stereo HFP at 48 kHz stereo
+   * while it records. `inputName` is the microphone's label, empty for the system default.
+   */
+  prepareStereoHfp?: (inputName: string) => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
   onSystemResume: (listener: () => void) => () => void;
