@@ -1,6 +1,6 @@
 import { msg } from "gt-react";
 
-import { m } from "./i18n/messages";
+import type { MessageResolver } from "./i18n/messages";
 
 const MINUTE_MS = 60_000;
 
@@ -29,10 +29,16 @@ const GREETINGS = [
   msg("Ooh, pick me!"),
 ];
 
-export function meeseeksWorkingLabel(startedAt: string | null, nowMs: number): string {
+export function meeseeksWorkingLabel(
+  startedAt: string | null,
+  nowMs: number,
+  resolve: MessageResolver,
+): string {
   const startedAtMs = startedAt === null ? Number.NaN : Date.parse(startedAt);
   const elapsedMs = Number.isFinite(startedAtMs) ? nowMs - startedAtMs : 0;
-  return m((WORKING_LABELS.find((step) => elapsedMs >= step.atLeastMs) ?? WORKING_LABELS[3]).label);
+  return resolve(
+    (WORKING_LABELS.find((step) => elapsedMs >= step.atLeastMs) ?? WORKING_LABELS[3]).label,
+  );
 }
 
 export function meeseeksStatusLabel(label: string, resolve: (label: string) => string): string {
@@ -40,6 +46,6 @@ export function meeseeksStatusLabel(label: string, resolve: (label: string) => s
   return resolve(fork ?? label);
 }
 
-export function pickMeeseeksGreeting(): string {
-  return m(GREETINGS[Math.floor(Math.random() * GREETINGS.length)] ?? GREETINGS[0]!);
+export function pickMeeseeksGreeting(resolve: MessageResolver): string {
+  return resolve(GREETINGS[Math.floor(Math.random() * GREETINGS.length)] ?? GREETINGS[0]!);
 }

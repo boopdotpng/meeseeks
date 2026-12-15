@@ -249,7 +249,7 @@ function TopStatusText(props: { label: string; startedAt: string | null }) {
   const nowMs = useNowSecond();
   const messages = useMessages();
   return props.label === "Working"
-    ? meeseeksWorkingLabel(props.startedAt, nowMs)
+    ? meeseeksWorkingLabel(props.startedAt, nowMs, messages)
     : meeseeksStatusLabel(props.label, messages);
 }
 
@@ -559,7 +559,13 @@ function SnoozeMenuButton(props: {
             key={preset.id}
             onClick={(event) => {
               event.stopPropagation();
-              const picked = pickSnoozePreset(presets, preset.id, timestampFormat, environmentId);
+              const picked = pickSnoozePreset(
+                presets,
+                preset.id,
+                timestampFormat,
+                environmentId,
+                messages,
+              );
               if (picked) onSnooze(picked);
             }}
           >
