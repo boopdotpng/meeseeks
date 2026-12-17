@@ -6,8 +6,6 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { tickTextContent } from "~/lib/tickTextContent";
-import { meeseeksStatusLabel, meeseeksWorkingLabel } from "~/meeseeksCopy";
 
 import { pullRequestDetailToVcsStatus } from "@t3tools/client-runtime/state/pull-requests";
 import {
@@ -69,6 +67,7 @@ import {
   useSharedThreadPullRequestBadge,
 } from "../state/pullRequests";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
+import { useBranchPullRequestLinkedElsewhere } from "../state/threads";
 import { vcsEnvironment } from "../state/vcs";
 import { useUiStateStore } from "../uiStateStore";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -76,7 +75,6 @@ import {
   pullRequestMatchesSearchQuery,
   resolveThreadLastVisitedAt,
   resolveThreadStatusPill,
-  resolveWorkingStartedAt,
   type ThreadStatusPill,
   useRetainedValue,
   useSidebarRowSubscriptionLease,
@@ -1205,18 +1203,13 @@ export function ThreadWorktreeIndicator({
 
 function ThreadStatusLabel({
   status,
-  startedAt,
   compact = false,
 }: {
   status: ThreadStatusPill;
-  startedAt: string | null;
   compact?: boolean;
 }) {
   const m = useMessages();
   const label = m(status.label);
-  const working = status.label === "Working";
-  const formatLabel = (nowMs: number) =>
-    working ? meeseeksWorkingLabel(startedAt, nowMs, m) : meeseeksStatusLabel(status.label, m);
   if (compact) {
     return (
       <SharedTooltipTrigger
@@ -1227,7 +1220,7 @@ function ThreadStatusLabel({
             className={`inline-flex size-3.5 shrink-0 items-center justify-center ${status.colorClass}`}
           />
         }
-        label={<span ref={tickTextContent(formatLabel, working)} />}
+        label={label}
       >
         <span
           className={`size-[9px] rounded-full ${status.dotClass} ${
@@ -1247,14 +1240,14 @@ function ThreadStatusLabel({
           className={`inline-flex items-center gap-1 text-3xs ${status.colorClass}`}
         />
       }
-      label={<span ref={tickTextContent(formatLabel, working)} />}
+      label={label}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
           status.pulse ? "motion-safe:animate-status-pulse" : ""
         }`}
       />
-      <span ref={tickTextContent(formatLabel, working)} className="hidden md:inline" />
+      <span className="hidden md:inline">{label}</span>
     </SharedTooltipTrigger>
   );
 }
@@ -1305,7 +1298,13 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
     linkedPullRequestStatus: linkedPullRequest,
     pullRequests: thread.pullRequests,
   };
-  const pr = linkedPullRequest?.pr ?? resolveDisplayedThreadPr(displayedPrInput);
+  const branchPr = resolveDisplayedThreadPr(displayedPrInput);
+  const branchPrLinkedElsewhere = useBranchPullRequestLinkedElsewhere(
+    thread.environmentId,
+    thread,
+    branchPr,
+  );
+  const pr = linkedPullRequest?.pr ?? (branchPrLinkedElsewhere ? null : branchPr);
   const prStatus = prStatusIndicator(
     pr,
     linkedPullRequest?.sourceControlProvider ?? resolveDisplayedThreadPrProvider(displayedPrInput),
@@ -1361,9 +1360,7 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
           )} #${{ number: pendingLink.number }}, status pending`}
         />
       ) : null}
-      {threadStatus ? (
-        <ThreadStatusLabel status={threadStatus} startedAt={resolveWorkingStartedAt(thread)} />
-      ) : null}
+      {threadStatus ? <ThreadStatusLabel status={threadStatus} /> : null}
     </span>
   );
 }

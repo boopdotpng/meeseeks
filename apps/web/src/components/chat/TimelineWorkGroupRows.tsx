@@ -64,7 +64,6 @@ import {
   toolGroupSummaryIconName,
   workEntryIconName,
 } from "./TimelineWorkEntryRow.logic";
-import { meeseeksWorkingLabel } from "../../meeseeksCopy";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
@@ -128,11 +127,6 @@ function WorkingTimer({ createdAt }: { createdAt: string }) {
       className="tabular-nums"
     />
   );
-}
-
-function MeeseeksWorkingLabel({ createdAt }: { createdAt: string }) {
-  const m = useMessages();
-  return <span ref={tickTextContent((nowMs) => meeseeksWorkingLabel(createdAt, nowMs, m), true)} />;
 }
 
 const groupedWorkEntryHeight = 28;
@@ -412,11 +406,11 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   ) : compacting ? (
     <CompactingLabel createdAt={row.createdAt} />
   ) : row.createdAt ? (
-    <>
-      <MeeseeksWorkingLabel createdAt={row.createdAt} /> <WorkingTimer createdAt={row.createdAt} />
-    </>
+    <T>
+      Working for <WorkingTimer createdAt={row.createdAt} />
+    </T>
   ) : (
-    <T>On it!</T>
+    <T>Working...</T>
   );
   const agents = row.agents;
   return (
