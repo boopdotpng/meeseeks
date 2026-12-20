@@ -5,7 +5,7 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   restoreEarlyLinuxDeviceScaleFactor,
   resolveEarlyLinuxPasswordStorePreference,
-  resolveLinuxDisableFeaturesSwitch,
+  resolveDisableFeaturesSwitch,
 } from "./DesktopEarlyElectronStartup.ts";
 
 describe("DesktopEarlyElectronStartup", () => {
@@ -38,7 +38,7 @@ describe("DesktopEarlyElectronStartup", () => {
     assert.equal(preference, "auto");
   });
 
-  describe("resolveLinuxDisableFeaturesSwitch", () => {
+  describe("resolveDisableFeaturesSwitch", () => {
     const hyprland = { XDG_CURRENT_DESKTOP: "Hyprland", XDG_SESSION_TYPE: "wayland" };
     const releaseCommits: Record<string, string> = {
       "0.48.0": "5ee35f914f921e5696030698e74fb5566a804768",
@@ -57,6 +57,7 @@ describe("DesktopEarlyElectronStartup", () => {
           ...overrides,
         });
     const brokenHyprland = {
+      linux: true,
       env: hyprland,
       ozonePlatform: "wayland",
       enableFeatures: null,
@@ -66,24 +67,37 @@ describe("DesktopEarlyElectronStartup", () => {
 
     it.each(["0.48.0"])("disables the color manager on Hyprland %s", (version) => {
       assert.equal(
-        resolveLinuxDisableFeaturesSwitch({
+        resolveDisableFeaturesSwitch({
           ...brokenHyprland,
           readHyprctlVersionJson: hyprctlVersion(version),
         }),
-        "FontDataServiceLinux,WaylandWpColorManagerV1",
+        "HardwareMediaKeyHandling,FontDataServiceLinux,WaylandWpColorManagerV1",
       );
     });
 
     it("disables the font data service on every Linux session, keeping the user's list", () => {
       const session = { ...brokenHyprland, env: {}, ozonePlatform: "x11" };
-      assert.equal(resolveLinuxDisableFeaturesSwitch(session), "FontDataServiceLinux");
       assert.equal(
-        resolveLinuxDisableFeaturesSwitch({ ...session, disableFeatures: "Foo" }),
-        "Foo,FontDataServiceLinux",
+        resolveDisableFeaturesSwitch(session),
+        "HardwareMediaKeyHandling,FontDataServiceLinux",
       );
       assert.equal(
-        resolveLinuxDisableFeaturesSwitch({ ...session, enableFeatures: "FontDataServiceLinux" }),
+        resolveDisableFeaturesSwitch({ ...session, disableFeatures: "Foo" }),
+        "Foo,HardwareMediaKeyHandling,FontDataServiceLinux",
+      );
+      assert.equal(
+        resolveDisableFeaturesSwitch({
+          ...session,
+          enableFeatures: "HardwareMediaKeyHandling,FontDataServiceLinux",
+        }),
         null,
+      );
+    });
+
+    it("leaves media keys to the user's music app on every platform", () => {
+      assert.equal(
+        resolveDisableFeaturesSwitch({ ...brokenHyprland, linux: false }),
+        "HardwareMediaKeyHandling",
       );
     });
   });
