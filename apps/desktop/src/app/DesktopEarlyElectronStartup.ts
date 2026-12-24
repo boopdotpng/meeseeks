@@ -87,6 +87,9 @@ const FONT_DATA_SERVICE_FEATURE = "FontDataServiceLinux";
 // Audio played in a thread keeps a media session after it pauses, so the keyboard and headphone
 // play/pause keys would resume it instead of reaching the user's music app.
 const HARDWARE_MEDIA_KEYS_FEATURE = "HardwareMediaKeyHandling";
+// Electron 44 leaves the signal behind a WebAssembly trap unhandled on Linux, which kills the page
+// (electron/electron#56025, fixed in 46). Without this feature V8 checks bounds in code instead.
+const WASM_TRAP_HANDLER_FEATURE = "WebAssemblyTrapHandler";
 
 const featureListNames = (value: string | null): ReadonlyArray<string> =>
   (value ?? "").split(",").flatMap((entry) => entry.trim().match(/^\*?([^<:]+)/)?.[1] ?? []);
@@ -140,7 +143,7 @@ export function resolveDisableFeaturesSwitch(input: {
   const disabled = featureListNames(input.disableFeatures);
   const additions = [
     HARDWARE_MEDIA_KEYS_FEATURE,
-    ...(input.linux ? [FONT_DATA_SERVICE_FEATURE] : []),
+    ...(input.linux ? [FONT_DATA_SERVICE_FEATURE, WASM_TRAP_HANDLER_FEATURE] : []),
     ...(input.linux &&
     input.ozonePlatform === "wayland" &&
     isHyprlandSession(input.env) &&

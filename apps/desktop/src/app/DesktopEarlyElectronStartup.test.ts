@@ -71,24 +71,24 @@ describe("DesktopEarlyElectronStartup", () => {
           ...brokenHyprland,
           readHyprctlVersionJson: hyprctlVersion(version),
         }),
-        "HardwareMediaKeyHandling,FontDataServiceLinux,WaylandWpColorManagerV1",
+        "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler,WaylandWpColorManagerV1",
       );
     });
 
-    it("disables the font data service on every Linux session, keeping the user's list", () => {
+    it("disables the font data service and WebAssembly trap handler on every Linux session, keeping the user's list", () => {
       const session = { ...brokenHyprland, env: {}, ozonePlatform: "x11" };
       assert.equal(
         resolveDisableFeaturesSwitch(session),
-        "HardwareMediaKeyHandling,FontDataServiceLinux",
+        "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
       );
       assert.equal(
         resolveDisableFeaturesSwitch({ ...session, disableFeatures: "Foo" }),
-        "Foo,HardwareMediaKeyHandling,FontDataServiceLinux",
+        "Foo,HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
       );
       assert.equal(
         resolveDisableFeaturesSwitch({
           ...session,
-          enableFeatures: "HardwareMediaKeyHandling,FontDataServiceLinux",
+          enableFeatures: "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
         }),
         null,
       );
