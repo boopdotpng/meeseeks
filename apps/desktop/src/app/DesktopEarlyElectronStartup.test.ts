@@ -57,7 +57,7 @@ describe("DesktopEarlyElectronStartup", () => {
           ...overrides,
         });
     const brokenHyprland = {
-      linux: true,
+      platform: "linux" as const,
       env: hyprland,
       ozonePlatform: "wayland",
       enableFeatures: null,
@@ -71,7 +71,7 @@ describe("DesktopEarlyElectronStartup", () => {
           ...brokenHyprland,
           readHyprctlVersionJson: hyprctlVersion(version),
         }),
-        "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler,WaylandWpColorManagerV1",
+        "HardwareMediaKeyHandling,WebRtcAllowInputVolumeAdjustment,FontDataServiceLinux,WebAssemblyTrapHandler,WaylandWpColorManagerV1",
       );
     });
 
@@ -79,25 +79,25 @@ describe("DesktopEarlyElectronStartup", () => {
       const session = { ...brokenHyprland, env: {}, ozonePlatform: "x11" };
       assert.equal(
         resolveDisableFeaturesSwitch(session),
-        "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
+        "HardwareMediaKeyHandling,WebRtcAllowInputVolumeAdjustment,FontDataServiceLinux,WebAssemblyTrapHandler",
       );
       assert.equal(
         resolveDisableFeaturesSwitch({ ...session, disableFeatures: "Foo" }),
-        "Foo,HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
+        "Foo,HardwareMediaKeyHandling,WebRtcAllowInputVolumeAdjustment,FontDataServiceLinux,WebAssemblyTrapHandler",
       );
       assert.equal(
         resolveDisableFeaturesSwitch({
           ...session,
           enableFeatures: "HardwareMediaKeyHandling,FontDataServiceLinux,WebAssemblyTrapHandler",
         }),
-        null,
+        "WebRtcAllowInputVolumeAdjustment",
       );
     });
 
     it("leaves media keys to the user's music app on every platform", () => {
       assert.equal(
-        resolveDisableFeaturesSwitch({ ...brokenHyprland, linux: false }),
-        "HardwareMediaKeyHandling",
+        resolveDisableFeaturesSwitch({ ...brokenHyprland, platform: "darwin" }),
+        "HardwareMediaKeyHandling,WebRtcAllowInputVolumeAdjustment",
       );
     });
   });
