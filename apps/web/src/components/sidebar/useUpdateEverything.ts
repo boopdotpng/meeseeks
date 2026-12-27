@@ -13,7 +13,7 @@ import {
   getProviderUpdateRunOutcome,
   type ProviderUpdateRunOutcome,
 } from "@t3tools/client-runtime/provider-update-all";
-import { useProviderUpdates } from "../ProviderUpdatesAction";
+import { useProviderUpdates, useUncheckedProvidersNote } from "../ProviderUpdatesAction";
 import { canUpdateServer, type ServerUpdateOutcome, useServerUpdate } from "../ServerUpdateAction";
 import {
   type ChannelSwitchRelease,
@@ -76,15 +76,20 @@ export function useUpdateEverything(
     updateState: updateStates[index]!,
   }));
   // meeseeks: remote servers update from source (scripts/deploy-server.sh), not npm.
-  const { targets: servers, skipped } = channelSwitch
-    ? collectChannelSwitchTargets(machines, channelSwitch, resolve)
-    : { targets: [], skipped: [] };
+  const {
+    targets: servers,
+    skipped,
+    hasRefusal,
+  } = channelSwitch
+    ? { ...collectChannelSwitchTargets(machines, channelSwitch, resolve), hasRefusal: false }
+    : { targets: [], skipped: [], hasRefusal: false };
   // Track-only hosts save a setting and restart nothing, so they are neither listed nor counted.
   const moving = servers.filter((server) => server.trackOnly !== true);
   const restarts = collectRestartingMachines(machines, moving, localUpdateVersion !== null);
   const providerUpdates = useProviderUpdates();
   // A track switch moves app and servers only; provider updates stay a separate choice.
   const providers = channelSwitch ? { machines: [], updateAll: async () => [] } : providerUpdates;
+  const uncheckedProvidersNote = useUncheckedProvidersNote();
   const updateServer = useServerUpdate();
   const stageServerUpdate = useAtomCommand(serverEnvironment.stageServerUpdate, {
     reportFailure: false,
@@ -103,9 +108,11 @@ export function useUpdateEverything(
 
   return {
     hasUpdates: servers.length > 0 || providers.machines.length > 0,
+    hasRefusedServer: hasRefusal,
     machines,
     ...view,
     restarts,
+    uncheckedProvidersNote: channelSwitch ? null : uncheckedProvidersNote,
     run: async ({
       downloadLocal,
       resolveInstallVersion,
