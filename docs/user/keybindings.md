@@ -82,7 +82,7 @@ The last matching rule in `keybindings.json` wins, even across different command
 
 ## Commands with special behavior
 
-- `thread.stop`: Interrupts the running turn (unbound by default). Pressing `Esc` twice quickly also stops the running turn, unless the first press closed a menu or dialog or cancelled dictation.
+- `thread.stop`: Interrupts the running turn (unbound by default). Pressing `Esc` twice quickly also stops the running turn, unless the first press closed a menu or dialog or cancelled dictation. While the usage limits panel is open, Escape closes it first, even with text in the composer.
 - `thread.popout` (desktop only) opens the thread in its own window or returns it to the main window. Enable **Settings → Labs → Thread pop-out windows** and assign a shortcut to use it.
 - `thread.regenerateTitle`: Regenerates the focused thread's title (unbound by default).
 - `thread.previousTurn` / `thread.nextTurn` (unbound by default): Jumps to the previous or next prompt in the open thread, like the minimap arrows.
