@@ -201,6 +201,28 @@ export function stopCancelledBackgroundWork(input: {
   return mergeRestartCancelledBackgroundWork([], work);
 }
 
+/** The roster's entry for work that also has a turn item, listed under the item's native id or its own. */
+export function rosterTaskOfItem(
+  item: Pick<OrchestrationV2TurnItem, "nativeItemRef">,
+  tasks: ReadonlyArray<OrchestrationV2PendingBackgroundTask>,
+): OrchestrationV2PendingBackgroundTask | undefined {
+  const nativeId = item.nativeItemRef?.nativeId;
+  if (nativeId == null) return undefined;
+  return tasks.find((task) => task.taskId === nativeId || task.nativeItemId === nativeId);
+}
+
+/** One entry for work that has both: the item describes it, and only the roster may know it is awaited. */
+export function withRosterTask(
+  work: Work,
+  task: OrchestrationV2PendingBackgroundTask | undefined,
+): Work {
+  return {
+    ...(task?.runId === undefined ? {} : { runId: task.runId }),
+    ...work,
+    ...(task?.awaited === true ? { awaited: true as const } : {}),
+  };
+}
+
 const MAX_NOTE_ENTRIES = 10;
 
 function cancelledWorkSection(header: string, work: ReadonlyArray<Work>): ReadonlyArray<string> {
