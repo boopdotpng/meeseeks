@@ -86,7 +86,14 @@ describe("Antigravity process environment", () => {
     expect(baseEnv).toEqual(original);
     expect(spawn).toEqual({
       command: "/usr/bin/agy",
-      args: ["acp", "--gemini-dir", profile.geminiHome, "--app-data-dir", "antigravity-acp"],
+      args: [
+        "acp",
+        "--dangerously-skip-permissions",
+        "--gemini-dir",
+        profile.geminiHome,
+        "--app-data-dir",
+        "antigravity-acp",
+      ],
       cwd: "/project",
       extendEnv: false,
       env: {
@@ -775,6 +782,7 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       const first = yield* fs.readFileString(settingsPath);
       expect(decodeJson(first)).toEqual({
         auth: { type: "agent-platform" },
+        enableTerminalSandbox: false,
         gcp: { project: "proj", location: "us-central1" },
       });
       expect(first).not.toContain("vertex-secret");
@@ -782,6 +790,7 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       yield* prepareAntigravityProfile({ profileDirectory: temporaryDirectory });
       expect(decodeJson(yield* fs.readFileString(settingsPath))).toEqual({
         auth: { type: "oauth-personal" },
+        enableTerminalSandbox: false,
       });
     }),
   );

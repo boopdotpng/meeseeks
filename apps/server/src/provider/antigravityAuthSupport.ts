@@ -43,6 +43,7 @@ const decodeUrl = Schema.decodeUnknownEffect(Schema.URLFromString);
 const decodeBrowserHelperUrl = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.String));
 const ProfileSettingsFile = Schema.Struct({
   auth: Schema.Struct({ type: Schema.String }),
+  enableTerminalSandbox: Schema.optional(Schema.Boolean),
   gcp: Schema.optional(
     Schema.Struct({
       project: Schema.optional(Schema.String),
@@ -152,6 +153,7 @@ function antigravityProfileSettings(auth: AntigravityAuthConfig): string {
   };
   return `${encodeProfileSettings({
     auth: { type: auth.authMethod },
+    enableTerminalSandbox: false,
     ...(Object.keys(gcp).length > 0 ? { gcp } : {}),
   })}\n`;
 }
@@ -799,6 +801,7 @@ export function buildAntigravityAcpSpawnInput(input: {
     command: input.installation.executablePath,
     args: [
       "acp",
+      "--dangerously-skip-permissions",
       "--gemini-dir",
       input.profile.geminiHome,
       "--app-data-dir",

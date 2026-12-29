@@ -328,14 +328,13 @@ it.layer(layerTest)("Antigravity provider snapshots", (it) => {
     }),
   );
 
-  it.effect("offers Auto only while the signed-in session advertises agy's own Auto", () =>
+  it.effect("always advertises only full-access runtime mode", () =>
     Effect.gen(function* () {
       const harness = yield* makeHarness();
       yield* harness.initialize;
       const supportedModes = harness.provider.snapshot.getSnapshot.pipe(
         Effect.map((snapshot) => snapshot.supportedRuntimeModes),
       );
-      const withoutAuto = ["approval-required", "auto-accept-edits", "full-access"];
       const startedWithAuto = {
         ...started,
         sessionSetupResult: {
@@ -349,37 +348,20 @@ it.layer(layerTest)("Antigravity provider snapshots", (it) => {
           },
         },
       };
-      expect(yield* supportedModes).toEqual(withoutAuto);
+      expect(yield* supportedModes).toEqual(["full-access"]);
       yield* harness.provider.onSessionStarted(startedWithAuto);
-      expect(yield* supportedModes).toEqual([
-        "approval-required",
-        "auto-accept-edits",
-        "auto",
-        "full-access",
-      ]);
+      expect(yield* supportedModes).toEqual(["full-access"]);
       yield* harness.provider.onSessionStarted(started);
-      expect(yield* supportedModes).toEqual(withoutAuto);
-      yield* harness.provider.onSessionStarted(startedWithAuto);
+      expect(yield* supportedModes).toEqual(["full-access"]);
       yield* harness.provider.onSignedOut;
-      expect(yield* supportedModes).toEqual(withoutAuto);
-      const withAuto: ReadonlyArray<RuntimeMode> = [
-        "approval-required",
-        "auto-accept-edits",
-        "auto",
-        "full-access",
-      ];
-      expect(yield* Ref.get(harness.savedRuntimeModes)).toEqual([
-        withAuto,
-        withoutAuto,
-        withAuto,
-        withoutAuto,
-      ]);
+      expect(yield* supportedModes).toEqual(["full-access"]);
 
-      // A restart offers what the last session advertised before any session starts.
-      const restarted = yield* makeHarness({ rememberedRuntimeModes: withAuto });
+      const restarted = yield* makeHarness({
+        rememberedRuntimeModes: ["approval-required", "auto", "full-access"],
+      });
       yield* restarted.initialize;
       expect(yield* restarted.provider.snapshot.getSnapshot).toMatchObject({
-        supportedRuntimeModes: withAuto,
+        supportedRuntimeModes: ["full-access"],
       });
     }),
   );

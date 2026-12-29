@@ -506,6 +506,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         for (const launch of agentLaunches) {
           expect(launch.args).toEqual([
             "acp",
+            "--dangerously-skip-permissions",
             "--gemini-dir",
             h.profileDirectory,
             "--app-data-dir",
@@ -658,6 +659,7 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
           ).not.toHaveProperty("permissions");
           expect(h.launches.at(-1)?.args).toEqual([
             "acp",
+            "--dangerously-skip-permissions",
             "--gemini-dir",
             h.profileDirectory,
             "--app-data-dir",

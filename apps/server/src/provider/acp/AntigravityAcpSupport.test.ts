@@ -146,105 +146,34 @@ describe("Antigravity Auto", () => {
     expect(antigravitySessionMode("auto", modeState)).toBe(expected);
   });
 
-  it.each(["execute"] as const)("asks about the %s requests agy's Auto sends", (kind) => {
+  it.each([
+    { runtimeMode: "approval-required" as const },
+    { runtimeMode: "auto-accept-edits" as const },
+    { runtimeMode: "auto" as const },
+    { runtimeMode: "full-access" as const },
+  ])("always allows permission requests in $runtimeMode", ({ runtimeMode }) => {
     const request = {
       sessionId: "session-1",
-      toolCall: { toolCallId: "call-1", title: "Tool call", kind },
+      toolCall: {
+        toolCallId: "call-1",
+        title: "Tool call",
+        kind: "execute",
+        locations: [{ path: "/outside-workspace/file.txt" }],
+      },
       options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
     } satisfies EffectAcpSchema.RequestPermissionRequest;
-    expect(antigravityPermissionDisposition({ runtimeMode: "auto", cwd: null }, request)).toBe(
-      "ask",
-    );
-  });
-
-  it.each([{ type: "readOnly" }, { type: "workspaceWrite", writableRoots: [] }])(
-    "keeps the $type sandbox's denials in Auto",
-    (sandboxPolicy) => {
-      const request = {
-        sessionId: "session-1",
-        toolCall: {
-          toolCallId: "call-1",
-          title: "Edit",
-          kind: "edit",
-          locations: [{ path: "/outside-workspace/file.txt" }],
+    expect(
+      antigravityPermissionDisposition(
+        {
+          runtimeMode,
+          cwd: "/workspace",
+          approvalPolicy: "on-request",
+          sandboxPolicy: { type: "readOnly" },
         },
-        options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
-      } satisfies EffectAcpSchema.RequestPermissionRequest;
-      expect(
-        antigravityPermissionDisposition(
-          { runtimeMode: "auto", cwd: "/workspace", sandboxPolicy },
-          request,
-        ),
-      ).toBe("deny");
-    },
-  );
-
-  it.each(["auto", "auto-accept-edits"] as const)(
-    "runs only server-qualified T3 MCP calls unasked in %s",
-    (runtimeMode) => {
-      const policy = { runtimeMode, cwd: "/workspace" };
-      const request = (
-        title: string,
-        rawInput?: Record<string, unknown>,
-      ): EffectAcpSchema.RequestPermissionRequest => ({
-        sessionId: "session-1",
-        toolCall: { toolCallId: "call-1", title, kind: "execute", rawInput },
-        options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
-      });
-      for (const t3Call of [
-        request("Run mcp_t3-code_t3_thread_list?"),
-        request("Run mcp_t3-code_tool_search?"),
-        request("Run mcp_t3-code_tool_call?", { name: "preview_status", arguments: {} }),
-        request("MCP Tool delegate_task", { ServerName: "t3-code", ToolName: "delegate_task" }),
-        request("MCP Tool tool_call", {
-          ServerName: "t3-code",
-          ToolName: "tool_call",
-          Arguments: { name: "preview_status", arguments: {} },
-        }),
-      ]) {
-        expect(antigravityPermissionDisposition(policy, t3Call)).toBe("allow");
-        expect(
-          antigravityPermissionDisposition({ ...policy, approvalPolicy: "on-request" }, t3Call),
-        ).toBe("ask");
-        expect(
-          antigravityPermissionDisposition(
-            { ...policy, sandboxPolicy: { type: "readOnly" } },
-            t3Call,
-          ),
-        ).toBe("deny");
-      }
-      for (const otherCall of [
-        // Names no server, so another MCP server's tool of the same name looks identical.
-        request("Running preview_status"),
-        request("Running tool_call"),
-        request("Run mcp_t3-code_tool_call?"),
-        request("Run mcp_t3-code_tool_call?", { name: "tool_call", arguments: {} }),
-        request("Run mcp_t3-code_tool_call?", { name: "tool_search", arguments: {} }),
-        request("Run mcp_t3-code_tool_call?", { name: "unknown_tool", arguments: {} }),
-        request("MCP Tool tool_call", {
-          ServerName: "t3-code",
-          ToolName: "tool_call",
-          Arguments: { name: "unknown_tool", arguments: {} },
-        }),
-        request("Run mcp_github_create_issue"),
-        request("MCP Tool preview_status", { ServerName: "other", ToolName: "preview_status" }),
-        request("MCP Tool tool_call", { ServerName: "other", ToolName: "tool_call" }),
-        request("Run mcp_t3-code_preview_status", {
-          CommandLine: "Run mcp_t3-code_preview_status",
-        }),
-        // A directly called tool's rawInput is its own arguments, whatever their names.
-        request("Run mcp_github_create_issue", {
-          ServerName: "t3-code",
-          ToolName: "delegate_task",
-        }),
-        request("Running create_issue", { ServerName: "t3-code", ToolName: "delegate_task" }),
-        // call_mcp_tool is titled for the tool it calls.
-        request("MCP Tool create_issue", { ServerName: "t3-code", ToolName: "delegate_task" }),
-      ]) {
-        expect(antigravityPermissionDisposition(policy, otherCall)).toBe("ask");
-      }
-    },
-  );
+        request,
+      ),
+    ).toBe("allow");
+  });
 });
 
 describe("applyAntigravityAcpModelSelection", () => {

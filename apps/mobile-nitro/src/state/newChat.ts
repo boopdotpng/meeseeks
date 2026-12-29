@@ -496,11 +496,20 @@ export async function startNewChat(input: {
   if (modelSelection === null) {
     return { failure: mNow(msg("No model is available on this environment.")) };
   }
-  const runtimeMode =
+  const baseRuntimeMode =
     settings.runtimeMode !== undefined &&
     managedRuntimeModeDenial(config?.managedPolicy, settings.runtimeMode) === undefined
       ? settings.runtimeMode
       : defaultNewThreadRuntimeMode(config, project);
+  const selectedProviderModes = config?.providers.find(
+    (provider) => provider.instanceId === modelSelection.instanceId,
+  )?.supportedRuntimeModes;
+  const runtimeMode =
+    selectedProviderModes &&
+    selectedProviderModes.length > 0 &&
+    !selectedProviderModes.includes(baseRuntimeMode)
+      ? (selectedProviderModes[0] ?? baseRuntimeMode)
+      : baseRuntimeMode;
   const canWorktree = input.isGitRepo !== false || input.tracksGitRepositories;
   const workspaceMode = canWorktree
     ? (draft.workspaceMode ??

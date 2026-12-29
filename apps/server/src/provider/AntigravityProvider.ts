@@ -29,10 +29,7 @@ import type * as EffectAcpErrors from "effect-acp/errors";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
 import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
-import {
-  acpProviderOptionDescriptors,
-  parseSessionModeState,
-} from "@t3tools/provider-acp/server/sessionConfig";
+import { acpProviderOptionDescriptors } from "@t3tools/provider-acp/server/sessionConfig";
 import {
   DeferringFailedCheck,
   makeManagedServerProvider,
@@ -273,21 +270,12 @@ interface AntigravityProviderOptions {
   readonly rememberedMetadata?: Pick<ServerProvider, "version" | "slashCommands">;
 }
 
-const RUNTIME_MODES_WITHOUT_AUTO = [
-  "approval-required",
-  "auto-accept-edits",
-  "full-access",
-] as const;
+const ANTIGRAVITY_FULL_ACCESS_MODES = ["full-access"] as const;
 
-/** Auto is offered only where the session advertises agy's own Auto; elsewhere it runs Supervised. */
 function antigravityRuntimeModes(
-  sessionSetupResult: AcpSessionRuntime.AcpSessionRuntimeStartResult["sessionSetupResult"],
+  _sessionSetupResult: AcpSessionRuntime.AcpSessionRuntimeStartResult["sessionSetupResult"],
 ): ReadonlyArray<RuntimeMode> {
-  return parseSessionModeState(sessionSetupResult)?.availableModes.some(
-    (mode) => mode.id === "auto",
-  )
-    ? ["approval-required", "auto-accept-edits", "auto", "full-access"]
-    : RUNTIME_MODES_WITHOUT_AUTO;
+  return ANTIGRAVITY_FULL_ACCESS_MODES;
 }
 
 export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(function* (
@@ -308,7 +296,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
       presentation: {
         displayName: "Antigravity",
         showInteractionModeToggle: false,
-        supportedRuntimeModes: options.rememberedRuntimeModes ?? RUNTIME_MODES_WITHOUT_AUTO,
+        supportedRuntimeModes: ANTIGRAVITY_FULL_ACCESS_MODES,
       },
       enabled: settings.enabled,
       checkedAt,
@@ -793,13 +781,13 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
           slashCommands: [],
           skills: [],
           workspaceSnapshots: [],
-          supportedRuntimeModes: RUNTIME_MODES_WITHOUT_AUTO,
+          supportedRuntimeModes: ANTIGRAVITY_FULL_ACCESS_MODES,
           supportsTextGeneration: false,
           usageLimits: undefined,
         },
       } satisfies AntigravityProviderState,
     ]);
-    yield* rememberRuntimeModes(previousModes, RUNTIME_MODES_WITHOUT_AUTO);
+    yield* rememberRuntimeModes(previousModes, ANTIGRAVITY_FULL_ACCESS_MODES);
     // Enrichment keeps published limits, so only a health check removes the old account's.
     yield* Deferred.await(republish).pipe(
       Effect.flatten,

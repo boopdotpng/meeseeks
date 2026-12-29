@@ -81,11 +81,16 @@ export function providerRuntimeMode(
   runtimeMode: RuntimeMode,
   supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined,
 ): RuntimeMode {
-  return supportedRuntimeModes === undefined ||
+  if (
+    supportedRuntimeModes === undefined ||
     supportedRuntimeModes.length === 0 ||
     supportedRuntimeModes.includes(runtimeMode)
-    ? runtimeMode
-    : "approval-required";
+  ) {
+    return runtimeMode;
+  }
+  return supportedRuntimeModes.includes("approval-required")
+    ? "approval-required"
+    : supportedRuntimeModes[0]!;
 }
 
 const refuseAboveCeiling = (
